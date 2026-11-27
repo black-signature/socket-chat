@@ -25,17 +25,21 @@ export function EventsProvider({ children }: React.PropsWithChildren) {
   }>({ connected: false, connectionId: 0 });
 
   const subscribe = useCallback(
-    (subjects: string | string[], handler: MessageHandler) => {
+    <TPayload,>(
+      subjects: string | string[],
+      handler: MessageHandler<TPayload>,
+    ) => {
+      const storedHandler = handler as MessageHandler;
       const names = Array.isArray(subjects) ? subjects : [subjects];
       names.forEach((name) => {
         const subscribers = handlers.current.get(name) ?? new Set();
-        subscribers.add(handler);
+        subscribers.add(storedHandler);
         handlers.current.set(name, subscribers);
       });
       return () =>
         names.forEach((name) => {
           const subscribers = handlers.current.get(name);
-          subscribers?.delete(handler);
+          subscribers?.delete(storedHandler);
           if (!subscribers?.size) handlers.current.delete(name);
         });
     },

@@ -1,8 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuthContext } from "../hooks/useAuthContext";
+import type { OnlineUser } from "../pages/ChatPage";
 
-export function SideBar() {
+interface SideBarProps {
+  onlineUsers?: OnlineUser[];
+}
+
+export function SideBar(props: SideBarProps) {
+  const { onlineUsers } = props;
   const { userDetails, initial, logout, sessionReady } = useAuthContext();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -50,30 +56,16 @@ export function SideBar() {
       </label>
 
       <p className="sidebar-label">Messages</p>
-      <button className="conversation active">
-        <span className="avatar maya">M</span>
-        <span className="conversation-copy">
-          <strong>Maya Rodriguez</strong>
-          <small>Let me know if anything...</small>
-        </span>
-        <time>10:36</time>
-      </button>
-      <button className="conversation">
-        <span className="avatar blue">T</span>
-        <span className="conversation-copy">
-          <strong>Team Updates</strong>
-          <small>Jordan: Shipping today</small>
-        </span>
-        <time>Yesterday</time>
-      </button>
-      <button className="conversation">
-        <span className="avatar purple">D</span>
-        <span className="conversation-copy">
-          <strong>Design Crew</strong>
-          <small>New files are ready</small>
-        </span>
-        <time>Mon</time>
-      </button>
+      {onlineUsers?.map((user) => (
+        <button className="conversation">
+          <span className="avatar maya">M</span>
+          <span className="conversation-copy">
+            <strong>{user.userName}</strong>
+            {/* <small>Let me know if anything...</small> */}
+          </span>
+          <time>10:36</time>
+        </button>
+      ))}
 
       <div className="sidebar-footer">
         <span className="avatar you">{initial}</span>

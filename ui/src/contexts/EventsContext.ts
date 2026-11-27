@@ -1,17 +1,20 @@
 import { createContext } from "react";
 
-export type SocketMessage = {
+export type SocketMessage<T = unknown> = {
   subject: string;
-  payload?: unknown;
+  payload?: T;
   requestId?: string;
 };
-export type MessageHandler = (message: SocketMessage) => void;
+export type MessageHandler<T = unknown> = (message: SocketMessage<T>) => void;
 
 export type EventsState = {
   connected: boolean;
   connectionId: number;
   closeCode?: number;
-  subscribe: (subjects: string | string[], handler: MessageHandler) => () => void;
+  subscribe: <T = unknown>(
+    subjects: string | string[],
+    handler: MessageHandler<T>,
+  ) => () => void;
   send: (message: SocketMessage) => boolean;
   request: (message: SocketMessage, timeout?: number) => Promise<SocketMessage>;
   reconnect: () => void;
